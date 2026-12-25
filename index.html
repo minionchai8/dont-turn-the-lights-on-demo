@@ -1,0 +1,151 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Don't Turn the Lights On</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#c3ddd6 1.3px,transparent 1.5px) 0 0/22px 22px,#e4f1ea;display:grid;place-items:center;height:100dvh;font-family:system-ui,sans-serif;color:#483b49}
+main{position:relative;width:min(100vw,55.55dvh);aspect-ratio:5/9;box-shadow:0 18px 60px #28544933;border-radius:24px;overflow:hidden;background:#fff4d9}
+canvas{width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}#veil{position:absolute;inset:0;background:#33243966;display:flex;align-items:end;padding:4%;backdrop-filter:blur(2px)}#veil[hidden]{display:none}article{width:100%;max-height:100%;overflow:auto;border-radius:24px;padding:20px;background:#fff9ed;box-shadow:0 5px #d9bd99;text-align:center}h2{font-size:20px;margin:4px}p{white-space:pre-line;font-size:15px;line-height:1.65}button{display:block;width:100%;background:#ffdfa6;color:#563e40;border:0;box-shadow:0 4px #d7ac7b;padding:11px;border-radius:15px;font:bold 15px system-ui;cursor:pointer;margin:10px 0}button:first-of-type{background:#70d1b1;box-shadow:0 4px #46a58c;color:#173f38}button:active{transform:translateY(3px)}small{color:#897072}
+</style>
+<main><canvas width="1200" height="2160" aria-label="点击地面行走，点击有箭头的角色或物件互动"></canvas><div hidden id=veil><article id=panel></article></div></main>
+<script>
+let canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),ink='#513d47',cream='#fff9e9',red='#ed6d62',mint='#52b597',gold='#ffbf43',blue='#77bbed';
+c.scale(3,3);c.lineCap='round';c.lineJoin='round';
+function box(x,y,w,h,r,f){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()}
+function oval(x,y,w,h,f){c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fillStyle=f;c.fill()}
+function line(x,y,X,Y,w,f){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=f;c.lineWidth=w;c.stroke()}
+function txt(t,x,y,n=16,f=ink){c.font='bold '+n+'px system-ui,sans-serif';c.fillStyle=f;c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y)}
+function at(x,y,fn,k=1){c.save();c.translate(x,y);c.scale(k,k);fn();c.restore()}
+function block(x,y,w,h,r,f,b){box(x,y+5,w,h,r,b);box(x,y,w,h,r,f)}
+let tick=0,mode,day,money,album,cozy,hp,skin,walk,x,y,items,task,stage,progress,gifts,broken,opened,lit,shopping,seen,kept,partner,fail,returns;
+function reset(){
+mode='date';day=0;money=400;album=[];cozy=60;hp=100;skin=0;stage=0;progress=0;gifts=0;broken=0;opened=false;lit=false;shopping=0;seen=[];kept=0;fail=0;returns=0;scene()}
+function scene(){walk=[];x=200;y=473;veil.hidden=true}
+function modal(title,body,...opts){walk=[];veil.hidden=false;panel.replaceChildren();let h=document.createElement('h2');h.textContent=title;panel.append(h);let p=document.createElement('p');p.textContent=body;panel.append(p);for(let [t,f] of opts){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{veil.hidden=true;f?.()};panel.append(b)}}
+function animal(X,Y,type,k=1,walking=false){
+at(X,Y,()=>{
+let fur=[cream,'#f2a85f','#ac7963','#9c8dba',blue][type],coat=type?['',mint,'#f4b64c','#ef8079','#417aca'][type]:[red,'#a38be1','#449fbc','#ec95b2'][skin%4],step=walking?Math.sin(tick*15)*6:0;
+oval(0,1,31,8,'#53464529');c.translate(0,-Math.abs(step)*.65+Math.sin(tick*3+type)*1.4);
+for(let a of [-1,1]){
+box(a*11-7,-16+a*step,14,18,7,fur);box(a*11-8,-7+a*step,16,10,5,'#694b50');
+line(a*16,-31,a*24,-17-a*step,12,fur)
+}
+block(-21,-44,42,31,13,coat,'#734553');box(-12,-39,24,7,4,cream);oval(0,-23,3,3,cream)
+for(let a of [-1,1]){
+at(a*17,-69,()=>{c.rotate(a*.21);box(-9,type?-16:-32,18,type?24:42,9,fur);box(-4,type?-11:-25,8,type?14:26,5,'#ee9991')})}
+box(-30,-75,60,43,20,fur);oval(0,-45,19,11,type?'#fff0d4':fur)
+for(let a of [-1,1]){oval(a*19,-46,5,3,'#ef9685');if(mode==='finish'||tick%4<.12) {line(a*11-3,-53,a*11,-56,2.6,ink);line(a*11,-56,a*11+3,-53,2.6,ink)}else oval(a*11,-54,3.1,4.5,ink);if(type===4)line(a*17,-63,a*7,-60,3,ink)}
+oval(0,-49,2.5,2,ink);if(type!==4) {line(-4,-45,0,-43,1.6,ink);line(0,-43,4,-45,1.6,ink)}
+if(!type){oval(16,-75,7,6,red);oval(27,-77,7,6,red);oval(21,-76,4,4,gold)}
+if(type===4){box(-19,-28,38,16,7,ink);txt('+  •',0,-21,13,cream)}
+},k)}
+function pot(X,Y){at(X,Y,()=>{oval(0,0,25,6,'#573b4722');box(-17,-24,34,25,8,'#dc8060');box(-21,-27,42,9,4,'#ffa77c');for(let a of [-1,1,0])at(a*10,-31,()=>{c.rotate(a*.87);oval(0,-12,10,23,a?'#359879':'#65bc71');line(0,0,0,-17,2,'#b9dd84')})})}
+function curtain(){
+block(-49,-78,98,80,6,cream,'#c38b77');box(-43,-72,86,65,3,'#8fdaf0');oval(20,-55,12,12,'#ffde67');oval(-15,-21,31,12,'#8dcf78');line(0,-72,0,-7,4,cream);line(-42,-37,42,-37,4,cream);
+for(let a of [-1,1]){let w=opened?15:51;box(a<0?-51:51-w,-81,w,86,6,'#f48376');for(let i=8;i<w;i+=16)box((a<0?-51:51-w)+i,-78,5,79,3,'#ffac93')}
+line(-55,-82,55,-82,6,'#946051')}
+function lamp(){if(lit){let g=c.createRadialGradient(0,-50,5,0,-50,118);g.addColorStop(0,'#ffec88');g.addColorStop(1,'#ffdb6c00');oval(0,-50,118,118,g)}
+oval(0,-3,24,8,'#896060');line(0,-5,0,-56,7,'#b47853');oval(0,-38,13,10,lit?'#fffbd3':'#ffe8a3');box(-26,-73,52,36,[19,19,6,6],lit?'#ffdf68':'#ffad4d');box(-26,-45,52,7,3,'#ffdb8b')}
+function couch(){if(broken>=2){line(-35,-7,23,-33,11,'#ac7358');line(-20,-36,29,-5,12,'#78ad96');return}
+block(-48,-63,96,59,15,'#59b49e','#397d72');box(-41,-58,82,27,10,'#7fd2b5');box(-43,-30,86,21,9,'#a2e0c5');for(let a of [-1,1])box(a*43-8,-38,16,35,8,'#4fa98f');box(-29,-51,27,22,7,'#ffcb76')}
+function casePic(){block(-29,-51,58,46,9,'#eda53f','#aa694b');box(-13,-63,26,13,5,ink);box(-8,-59,16,9,2,'#eda53f');for(let a of [-1,1])box(a*18-3,-51,6,46,2,'#b87348');oval(0,-28,10,10,cream);txt('✈',0,-28,16,mint)}
+function desk(){block(-39,-43,78,37,6,'#c48b65','#935953');box(-42,-51,84,17,6,'#efbd88');box(-27,-83,54,38,5,ink);box(-23,-79,46,29,3,'#85d3d6');txt('$',0,-65,21,cream);box(-29,-47,58,7,4,'#fff2dd')}
+function camera(){block(-29,-49,58,41,9,'#f1716d','#a04854');box(-20,-54,17,6,3,ink);box(-29,-40,58,14,0,cream);oval(0,-29,15,15,ink);oval(0,-29,10,10,'#408292');oval(-4,-33,4,4,cream)}
+function add(id,X,Y,draw,r=39){items.push({id,X,Y,draw,r})}
+function target(){if(mode==='finish')return [];
+if(mode==='date')return [['阿栗','小芋','橘子'].filter(n=>!seen.includes(n)),['咖啡'],['相机'],['橘子']][stage]
+if(mode==='escape')return [['律师','法院','新家'][progress],'礼物']
+if(mode==='solo')return ['台灯']
+return [[['电脑'],['行李箱'],['沙发']],[['钥匙'],['台灯']],[['窗帘'],['相机']],[['窗帘','时钟']]][Math.min(day,3)][stage]}
+function label(){if(mode==='finish')return '灯亮了 · 点一下看相册';return mode==='date'?['点一位约会对象','一起买咖啡','拍一张纪念照','听听橘子的心意'][stage]:mode==='escape'?['找律师','去法院','搬进新家'][progress]:mode==='solo'?'晚上十点 · 打开台灯':[['用电脑工作','收拾行李去旅行','给沙发添个抱枕'],['把钥匙挂好','睡前关灯'],['拉开窗帘晒太阳','拍下今天的家'],['三点前开窗，或等游戏结束']][Math.min(day,3)][stage]}
+function draw(){
+let date=mode==='date',out=date||mode==='escape',night=mode==='solo'||(day===1&&stage===1&&!out),bad=mode==='home'&&day>=2;
+items=[];task=target();box(0,0,400,720,0,'#fff5de');
+box(0,70,400,585,0,out?'#87afa9':'#bc876d');
+for(let j=0;j<9;j++)for(let i=0;i<7;i++)box(18+i*52,162+j*54,52,54,0,(i+j)%2?(out?'#e0f0ef':'#f8dfbb'):(out?'#f9f9e9':'#ffebcb'));
+box(17,76,366,111,8,out?'#ed9875':'#f8c297');
+if(out){
+for(let i=0;i<3;i++){let X=38+113*i;box(X,102,98,77,6,cream);box(X+6,108,86,65,3,'#69a9af');line(X+16,146,X+39,117,6,'#93d2cf');line(X+48,109,X+48,173,4,cream)}
+for(let i=0;i<14;i++)block(18+26*i,78,26,36,[0,0,12,12],i%2?'#fff2ce':red,'#b75750');
+block(103,113,194,41,15,'#815143','#613f46');txt(date?'✿   PEACH CAFÉ   ✿':'✦   NEW TOWN   ✦',200,134,18,cream);
+if(date){
+add('咖啡',78,253,()=>{block(-40,-54,80,49,9,'#b37952','#855342');box(-44,-60,88,21,9,'#edb47b');oval(11,-71,10,9,cream);oval(11,-71,6,5,'#d99270');box(-16,-84,28,26,7,cream);oval(-2,-82,14,6,cream);oval(-2,-82,11,4,'#945639');txt('♥',0,-70,11,red)});
+add('相机',320,245,camera);pot(204,216);
+for(let [n,X,Y,t] of [['阿栗',83,405,2],['小芋',316,433,3],['橘子',200,315,1]])if(!seen.includes(n))add(n,X,Y,()=>{animal(0,0,t);box(-28,4,56,21,10,cream);txt(n,0,14,13)})
+for(let X of [65,334])pot(X,588)
+}else for(let [i,n] of ['律师','法院','新家','礼物'].entries())add(n,[77,316,78,319][i],[280,280,545,545][i],()=>{block(-43,-73,86,70,12,i===3?'#ed998f':'#75bba6','#478576');box(-47,-82,94,22,7,gold);txt(n,0,-35,19,cream)})
+}else{
+add('窗帘',200,183,curtain,51);add('钥匙',67,208,()=>{block(-37,-115,74,111,6,'#b57455','#895547');box(-29,-105,58,52,6,'#d89b71');oval(23,-35,5,5,gold);if(day!==1||stage!==0){oval(0,-66,8,8,gold);oval(0,-66,4,4,ink);line(0,-58,0,-42,5,gold);line(0,-43,8,-43,4,gold)}})
+add('时钟',323,178,()=>{oval(0,-40,32,32,'#b37b66');oval(0,-43,30,30,cream);line(0,-43,0,-66,4,ink);line(0,-43,16,-43,4,ink);txt(bad?'14:59':'09:00',0,8,14)})
+oval(200,410,105,84,'#eaa993');oval(200,410,97,76,'#f6ccb1');oval(200,410,87,66,'#eaa993')
+add('电脑',73,351,desk);add('台灯',325,532,lamp);if(mode==='home'){add('行李箱',70,550,casePic);add('相机',202,275,camera)}
+if(mode==='home')add('沙发',319,350,()=>{couch();if(mode==='home')animal(0,-19,bad?4:1,.84);if(shopping&&!broken)txt('♥',-30,-29,22,red)},49);
+if(mode==='home'){if(!broken)pot(197,598);else line(176,593,206,577,13,'#bf7556')}else pot(72,550)
+}
+if(walk.length){let [u,v,f]=walk[0],d=Math.hypot(u-x,v-y),speed=dt*275;if(d<=speed){x=u;y=v;walk.shift();if(f){f();draw();return}}else{x+=(u-x)*speed/d;y+=(v-y)*speed/d}}
+let sorted=[...items,{X:x,Y:y,draw:()=>animal(0,0,0,1,walk.length)}].sort((a,b)=>a.Y-b.Y);
+for(let o of sorted)at(o.X,o.Y,()=>{oval(0,0,32,7,'#48354518');o.draw()});
+if(night&&!lit)box(0,73,400,580,0,'#23336b80');
+for(let o of items)if(task.includes(o.id))at(o.X,o.Y-(o.id==='窗帘'?54:o.id==='钥匙'?80:103)+Math.sin(tick*4)*4,()=>{oval(0,0,17,17,'#a8613d');oval(0,-3,17,17,gold);line(-7,-6,0,1,5,cream);line(0,1,7,-6,5,cream)})
+box(0,0,400,73,0,cream);txt("Don't Turn the Lights On",200,18,16);
+for(let [i,t] of ['$ '+money,'▣  '+album.length,'♥  '+cozy,'✚  '+hp].entries()){box(8+i*98,35,90,28,14,['#ffe4a4','#d1edee','#ffd5ca','#d4efce'][i]);txt(t,53+i*98,49,15)}
+block(26,606,348,43,21,cream,'#9d7563');txt(label(),200,628,17);
+box(0,657,400,63,0,cream);['相册','约定',mode==='escape'?'进度':mode==='solo'||mode==='finish'?'小家':'离开','暂停'].forEach((n,i)=>{txt(n,i*100+50,687,16);if(i)line(i*100,676,i*100,697,2,'#e6d6bd')})
+}
+function move(X,Y,obj){
+let q=[[x,y,[]]],visited=new Set(),best=Infinity;
+while(q.length){let [a,b,path]=q.shift(),key=a+','+b;if(visited.has(key))continue;visited.add(key);
+let d=Math.hypot(X-a,Y-b);
+if(d<best){best=d;walk=path}
+if(d<9)break;
+for(let [i,j] of [[0,1],[1,0],[-1,0],[0,-1]]){
+let A=a+i*16,B=b+j*16;if(A<33||A>367||B<222||B>598||items.some(o=>Math.abs(A-o.X)<o.r+10&&B>o.Y-51&&B<o.Y+30))continue;
+if(!visited.has(A+','+B))q.push([A,B,[...path,[A,B]]])}}
+if(obj){if(!walk.length)walk=[[x,y]];walk.at(-1)[2]=()=>act(obj.id)}
+}
+function photos(){
+modal('旅行相册',album.length?'':'还没有合照', [mode==='finish'?'回到灯下':'回到地图']);for(let [i,n] of album.entries()){let a=document.createElement('canvas');a.width=300;a.height=200;a.style.width='46%';a.style.margin='2%';let g=a.getContext('2d');g.scale(1.5,1.5);let old=c;c=g;box(0,0,200,133,7,['#abdeda','#f5c2af','#b8d5ec'][i%3]);oval(150,25,17,17,'#fff4bf');oval(40,91,90,50,'#76b49b');oval(140,96,96,44,'#9ecc84');animal(mode==='finish'?100:75,107,0,.83);if(mode!=='finish')animal(126,107,1,.83);box(0,110,200,24,0,cream);txt(n,100,122,12);if(mode!=='finish'&&i<progress){for(let j=0;j<7;j++)line(95+j%2*13,j*20,108-j%2*13,j*20+20,9,cream)}c=old;panel.insertBefore(a,panel.lastChild)}
+if(mode==='finish')modalEndButton()}
+function modalEndButton(){let b=document.createElement('button');b.textContent='重新开始';b.onclick=reset;panel.append(b)}
+function leave(){modal('离开这段关系？',mode==='date'?'你可以结束约会，独自回家。':returns?'继续上次的搬家进度。':'游戏中分走一半存款。搬家有三站，每站暂时撕掉一张照片。\n费用与分配均为虚构。',['离开',()=>{if(mode==='date'){mode='solo';lit=false}else{mode='escape';if(!returns)money=Math.floor(money/2)}scene()}],['留下'])}
+function rules(){modal('家里的约定',mode==='home'?['一起攒钱旅行。','钥匙挂门口。睡觉关灯。','打游戏时别拉开窗帘。','打游戏时别拉开窗帘。\n下午三点前必须拉开窗帘。'][Math.min(day,3)]:'现在由你安排。',['知道了'])}
+function pause(){modal("Don't Turn the Lights On",'点地面走路，点箭头或物件互动。\n金钱 · 照片 · 温馨度 · 健康\n后续含控制、物品损毁及暴力情节。',['继续'],['跳到婚后体验',()=>{reset();mode='home';album=['初见'];scene()}],['重新开始',reset],['暂时隐藏',()=>{veil.hidden=false;panel.innerHTML='<button>返回</button>';panel.firstChild.onclick=pause;veil.style.backdropFilter='blur(40px)';panel.firstChild.onclick=()=>{veil.style.backdropFilter='';pause()}}])}
+function conflict(){
+fail++;if(cozy>0){cozy=Math.max(0,cozy-40);broken++}else hp=Math.max(0,hp-50);
+let message=hp<100?'他伤害了你。健康 −50':broken===1?'他摔碎了花盆。温馨 −40':'他砸坏了沙发。温馨 −40';
+if(!hp){modal('这一局结束了',message+'\n开窗与不开窗都无法满足两条约定。\n他的暴力由他负责。',['回到离开前',()=>{hp=50;leave()}],['重新开始',reset]);return}
+modal('下午 3:00',message+'\n“对不起，给你买了新衣服。”',['收下，明天再试',()=>{skin++;gifts++;day++;stage=0;opened=false}],['离开',leave])}
+function act(id){
+if(!task.includes(id)){
+if(id==='相机')return photos();
+if(id==='窗帘'&&mode==='home'&&day<2){opened=!opened;return}
+if(id==='台灯'&&day<2){lit=!lit;return}
+return modal(id,'先去完成金色箭头指向的任务。',['好'])}
+if(mode==='date'){
+if(stage===0&&id!=='橘子'){seen.push(id);return modal(id,id==='阿栗'?'一起吃了冰淇淋。\n几天后，他不再回消息了。':'聊到打烊。\n“我暂时不想确定关系。”',['继续逛逛'])}
+if(stage===0){stage++;return modal('橘子','“一起去买杯咖啡吗？我请你。”',['一起去'],['今天先回家',leave])}
+if(stage===1){stage++;return modal('两杯拿铁','“还记得你说喜欢燕麦奶。”',['一起拍照'])}
+if(stage===2){album.push('初见 · 桃子咖啡店');stage++;return photos()}
+return modal('一起生活吗？','“以后每年都一起去个新地方吧。”\n\n后续涉及控制与暴力，可随时离开。',['结婚，搬进小家',()=>{mode='home';stage=0;scene()}],['我想独自生活',leave],['再想想'])}
+if(mode==='escape'){
+if(id==='礼物')return modal('新衣服','“回来就能拿到。”',['继续搬家'],['回家领取',()=>{returns++;skin++;gifts++;mode='home';day=3;stage=0;scene()}])
+let fee=[150,100,250][progress];money=Math.max(0,money-fee);progress++;
+if(progress===3){mode='solo';lit=false;scene()}
+return modal(id+'  − $'+fee,['律师费','法院费用','独自生活费'][progress-1]+' · 照片暂时撕碎一张',['查看相册',photos],['继续'])}
+if(mode==='solo'){lit=true;mode='finish';cozy=60;money+=500;setTimeout(()=>modal('灯亮了。','你读了一会儿书。\n升职奖励 +$500 · 照片已恢复'+(fail?'\n他发起了 '+fail+' 次冲突。\n两条窗帘规矩无法同时满足。\n暴力是他的责任。':''),['看看相册',photos],['重新开始',reset]),650);return}
+if(day===0){
+if(stage===0){money+=1000;stage++;return modal('发薪日','你 +$500　橘子 +$500',['去旅行'])}
+if(stage===1){money-=400;album.push('海边假期');stage++;return photos()}
+shopping++;money-=100;cozy+=20;stage=0;day++;lit=true;return modal('新抱枕 · 温馨 +20','“以后回家记得挂钥匙。\n晚上睡觉一定要关灯。”',['第二天'])}
+if(day===1){if(!stage){stage++;return}lit=false;day++;stage=0;opened=false;return modal('第二天下午','“我打游戏的时候别开窗帘，会反光。”',['继续'])}
+if(day===2){if(!stage){opened=true;stage++;broken=1;cozy-=40;fail++;return modal('“我说过别开窗帘！”','他摔碎了花盆。温馨 −40\n“对不起，给你买了新裙子。”',['收下',()=>{skin++;gifts++}],['离开',()=>{leave()}])}
+album.push('家里的阳光');day++;stage=0;opened=false;return modal('又一条约定','“每天下午三点前必须拉开窗帘。”\n现在是 14:59，他还在打游戏。',['继续'])}
+opened=id==='窗帘';modal(opened?'“游戏反光了！”':'“怎么还不开窗？”',opened?'“说了多少遍，打游戏时别开窗帘。”':'“三点前就该开窗帘了。”',['继续',conflict],['离开',leave])
+}
+canvas.onclick=e=>{
+if(!veil.hidden)return;const b=canvas.getBoundingClientRect(),X=(e.clientX-b.left)*400/b.width,Y=(e.clientY-b.top)*720/b.height;
+if(mode==='finish'){if(Y>=655&&X>=300)return pause();return photos()}
+if(Y>=655){if(X<100)return photos();if(X<200)return rules();if(X>=300)return pause();if(mode==='escape')return modal('搬家 '+progress+' / 3','已走完的路会保留。',['继续']);if(mode==='solo')return rules();return leave()}
+if(Y<73)return X<200?photos():pause();
+let obj=items.find(o=>task.includes(o.id)&&Math.abs(X-o.X)<30&&Math.abs(Y-o.Y+(o.id==='窗帘'?54:o.id==='钥匙'?80:103))<30)||items.find(o=>Math.abs(X-o.X)<o.r&&Y>=o.Y-88&&Y<=o.Y+14);
+if(obj)move(obj.X+(obj.X>240?-73:obj.X<145?73:obj.Y<220?74:-74),Math.min(595,obj.Y+34),obj);else move(X,Y)}
+let last=0,dt=0;function loop(t){dt=Math.min(.05,(t-last)/1000);last=t;tick=t/1000;draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop)
+</script></html>
